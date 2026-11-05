@@ -31,6 +31,7 @@ type AccountState = {
 
 // Personal-account identity is session-backed. Passwords and tokens never enter localStorage.
 export const useAccount = create<AccountState>((set, get) => {
+  let initializing = false;
   async function run(work: () => Promise<void>) {
     if (get().busy) return false;
     set({ busy: true, error: null });
@@ -58,13 +59,16 @@ export const useAccount = create<AccountState>((set, get) => {
     error: null,
     workspace: null,
     initialize: async () => {
-      if (get().initialized) return;
-      set({ initialized: true });
+      if (get().initialized || initializing) return;
+      initializing = true;
       try {
         const session = await accountApi.session();
         set({ ...session, available: true });
       } catch {
         set({ available: false });
+      } finally {
+        initializing = false;
+        set({ initialized: true });
       }
     },
     register: (displayName, email, password) =>

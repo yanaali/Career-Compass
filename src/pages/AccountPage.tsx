@@ -290,27 +290,20 @@ export function AccountPage() {
             <ArrowRight size={16} />
           </Button>
         </form>
-        <div className="my-5 flex items-center gap-3">
-          <span className="h-px flex-1 bg-sage-100 dark:bg-slate-700" />
-          <span className="muted text-xs">or</span>
-          <span className="h-px flex-1 bg-sage-100 dark:bg-slate-700" />
-        </div>
-        {account.googleEnabled ? (
-          <a
-            href={accountApi.googleUrl}
-            className="flex items-center justify-center gap-3 rounded-xl border border-sage-200 px-4 py-3 text-sm font-semibold dark:border-slate-600"
-          >
-            <span className="text-lg font-bold text-blue-600">G</span>Continue
-            with Google
-          </a>
-        ) : (
+        {account.googleEnabled && (
           <>
-            <Button variant="secondary" className="w-full" disabled>
-              <span className="font-bold">G</span>Continue with Google
-            </Button>
-            <p className="muted mt-2 text-center text-[11px]">
-              Google sign-in hasn’t been enabled for this site yet.
-            </p>
+            <div className="my-5 flex items-center gap-3">
+              <span className="h-px flex-1 bg-sage-100 dark:bg-slate-700" />
+              <span className="muted text-xs">or</span>
+              <span className="h-px flex-1 bg-sage-100 dark:bg-slate-700" />
+            </div>
+            <a
+              href={accountApi.googleUrl}
+              className="flex items-center justify-center gap-3 rounded-xl border border-sage-200 px-4 py-3 text-sm font-semibold dark:border-slate-600"
+            >
+              <span className="text-lg font-bold text-blue-600">G</span>Continue
+              with Google
+            </a>
           </>
         )}
         <Link
