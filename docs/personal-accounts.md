@@ -16,7 +16,7 @@ Flyway V5 adds issuer/subject bindings to personal accounts, keeping existing UU
 
 **You no longer need `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, or `GOOGLE_REDIRECT_URI`.** Existing values in your private `.env` can be removed; the application no longer reads them.
 
-For ordinary local work, leave `SPRING_PROFILES_ACTIVE` empty: personal email/password accounts and the existing Basic-auth career connection work without Cognito. The Google button is unavailable in that mode.
+For ordinary local work, leave `SPRING_PROFILES_ACTIVE` empty: personal email/password accounts and the existing Basic-auth career connection work without Cognito. The Google button stays visible and enabled on the sign-in and create-account forms; completing Google login requires the OIDC configuration below.
 
 To test Google locally through Cognito, set these values in `.env` for Docker Compose:
 

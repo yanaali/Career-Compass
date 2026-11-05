@@ -290,22 +290,18 @@ export function AccountPage() {
             <ArrowRight size={16} />
           </Button>
         </form>
-        {account.googleEnabled && (
-          <>
-            <div className="my-5 flex items-center gap-3">
-              <span className="h-px flex-1 bg-sage-100 dark:bg-slate-700" />
-              <span className="muted text-xs">or</span>
-              <span className="h-px flex-1 bg-sage-100 dark:bg-slate-700" />
-            </div>
-            <a
-              href={accountApi.googleUrl}
-              className="flex items-center justify-center gap-3 rounded-xl border border-sage-200 px-4 py-3 text-sm font-semibold dark:border-slate-600"
-            >
-              <span className="text-lg font-bold text-blue-600">G</span>Continue
-              with Google
-            </a>
-          </>
-        )}
+        <div className="my-5 flex items-center gap-3">
+          <span className="h-px flex-1 bg-sage-100 dark:bg-slate-700" />
+          <span className="muted text-xs">or</span>
+          <span className="h-px flex-1 bg-sage-100 dark:bg-slate-700" />
+        </div>
+        <a
+          href={accountApi.googleUrl}
+          className="flex items-center justify-center gap-3 rounded-xl border border-sage-200 px-4 py-3 text-sm font-semibold dark:border-slate-600"
+        >
+          <span className="text-lg font-bold text-blue-600">G</span>Continue
+          with Google
+        </a>
         <Link
           to="/dashboard"
           className="muted mt-6 block text-center text-xs underline underline-offset-4"
