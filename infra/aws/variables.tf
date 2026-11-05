@@ -22,6 +22,38 @@ variable "ai_secret_arn" {
   type        = string
   description = "Existing Secrets Manager secret with JSON keys openai_api_key and service_token. Use the default Secrets Manager KMS key."
 }
+variable "contact_secret_arn" {
+  type        = string
+  nullable    = false
+  description = "Full ARN of the existing career-compass/contact Secrets Manager JSON secret (resend_api_key). Use the default Secrets Manager KMS key; never supply the secret value."
+  validation {
+    condition     = can(regex("^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@-]+-[A-Za-z0-9]{6}$", var.contact_secret_arn))
+    error_message = "Supply a complete Secrets Manager ARN including its six-character suffix, without a JSON-key selector or secret value."
+  }
+}
+variable "contact_from_email" {
+  type        = string
+  default     = "contact@aaliyanm.dev"
+  description = "Nonsecret sender address on a verified Resend domain."
+  validation {
+    condition     = can(regex("^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$", var.contact_from_email))
+    error_message = "Use a plain sender email address."
+  }
+}
+variable "enable_local_cognito_callback" {
+  type        = bool
+  default     = false
+  description = "Opt in to http://localhost:5173/login/oauth2/code/cognito for local Vite/Cognito testing. Production callback is always retained."
+}
+variable "contact_to_email" {
+  type        = string
+  default     = "amuham45@uwo.ca"
+  description = "Nonsecret destination inbox for contact messages."
+  validation {
+    condition     = can(regex("^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$", var.contact_to_email))
+    error_message = "Use a plain recipient email address."
+  }
+}
 variable "web_image" {
   type        = string
   description = "Full ECR image URI/tag or digest for Dockerfile.web."

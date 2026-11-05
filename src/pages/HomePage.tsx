@@ -1,241 +1,213 @@
-import React, { useMemo, useState } from "react";
-import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { useTypewriter } from "../lib/useTypewriter";
-import { useTasks } from "../store/tasks";
-import { usePomodoro } from "../store/pomodoro";
-import { useApplications } from "../store/applications";
-import { Input } from "../ui/Input";
-import { Card } from "../ui/Card";
+import { motion } from "framer-motion";
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  Sparkles,
+  Timer,
+  BriefcaseBusiness,
+} from "lucide-react";
+import { CompyMascot } from "../ui/CompyMascot";
+import { useCompy } from "../store/compy";
 import { Button } from "../ui/Button";
-import { CheckCircle2, Timer, BriefcaseBusiness, Sparkles } from "lucide-react";
 
 export function HomePage() {
-  const heroTitle = useTypewriter("Plan your day, focus deeper, and keep applications moving.", 22, 120);
-
-  // Quick Start (real, not a demo)
-  const tasks = useTasks();
-  const pomo = usePomodoro();
-  const apps = useApplications();
-
-  const [quickTask, setQuickTask] = useState("");
-  const [quickCompany, setQuickCompany] = useState("");
-  const [quickRole, setQuickRole] = useState("");
-
-  const stats = useMemo(() => {
-    const remaining = tasks.tasks.filter((t) => !t.done).length;
-    const totalApps = apps.items.length;
-    return { remaining, totalApps };
-  }, [tasks.tasks, apps.items]);
-
   return (
-    <div className="space-y-8">
-      <div className="text-center mb-6 p-6 rounded-3xl bg-gradient-to-r from-amber-100/30 via-sage-100/30 to-amber-100/30 dark:from-slate-800 dark:via-slate-800 dark:to-slate-800 border border-amber-200 dark:border-slate-700">
-        <div className="mb-3 flex justify-center">
-          <div className="relative grid h-16 w-16 place-items-center rounded-[1.5rem] bg-gradient-to-br from-amber-500 via-orange-400 to-sage-500 shadow-warm motion-safe:animate-[bounce_1.2s_ease-in-out_infinite] dark:from-amber-400 dark:via-orange-300 dark:to-sage-400 md:h-20 md:w-20">
-            <div className="absolute inset-1 rounded-full border border-white/35" />
-            <div className="absolute h-2.5 w-[2px] origin-bottom rounded-full bg-white/90 rotate-45" />
-            <div className="absolute h-2.5 w-[2px] origin-bottom rounded-full bg-white/90 -rotate-45" />
-            <div className="absolute h-2 w-2 rounded-full bg-white/90" />
-            <div className="flex items-center justify-center gap-[3px] font-black tracking-[-0.18em] text-[1.55rem] leading-none text-white md:text-[1.8rem]">
-              <span className="inline-block -rotate-12">C</span>
-              <span className="inline-block rotate-12">C</span>
-            </div>
-          </div>
-        </div>
-        <div className="mt-1 text-lg font-semibold tracking-[-0.06em] text-amber-900 dark:text-amber-100 md:text-2xl">Career Compass</div>
-        <p className="mt-2 text-center text-base font-medium tracking-tight text-amber-900/90 dark:text-amber-200">Your career development companion</p>
-      </div>
-
-      <section className="grid gap-6 md:grid-cols-2 md:items-center">
-        <div className="space-y-4">
-          <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs text-amber-800 dark:border-slate-600 dark:bg-slate-800/95 dark:text-amber-100">
-            <Sparkles size={14} className="text-amber-600 dark:text-amber-400" />
-            A calmer workspace for job search + deep work
+    <div className="space-y-20">
+      <section className="grid items-center gap-12 pb-4 pt-5 lg:grid-cols-[1.05fr_1fr] lg:gap-16 lg:py-12">
+        <div>
+          <div className="pill mb-6">
+            <span className="h-1.5 w-1.5 rounded-full bg-sage-500" />A little
+            structure. A lot of possibility.
           </div>
           <motion.h1
-            initial={{ opacity: 0, y: 10 }}
+            initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, ease: "easeOut" }}
-            className="text-3xl font-semibold tracking-tight md:text-5xl text-slate-900 dark:text-slate-50"
+            className="text-5xl font-bold leading-[1.08] tracking-[-0.055em] sm:text-6xl lg:text-[4.5rem]"
           >
-            {heroTitle}
-            <span className="inline-block w-[10px] animate-pulse align-baseline text-amber-500 dark:text-amber-400">▍</span>
+            Make room for
+            <br />
+            your{" "}
+            <span className="relative inline-block font-serif font-normal italic text-sage-600 dark:text-sage-300">
+              next chapter.
+              <svg
+                className="absolute -bottom-2 left-0 w-full"
+                height="12"
+                viewBox="0 0 350 12"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path
+                  d="M3 8Q175 -2 347 6"
+                  stroke="#c7d99b"
+                  strokeWidth="5"
+                  fill="none"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
           </motion.h1>
-          <motion.p initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.12, duration: 0.45 }} className="text-slate-600 dark:text-slate-300">
-            Career Compass helps you stay consistent: capture tasks, run focus sessions, and keep your applications moving, without juggling five different tools.
-          </motion.p>
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.18, duration: 0.45 }} className="flex flex-wrap gap-2">
-            <Link to="/dashboard">
-              <Button>Open dashboard</Button>
+          <p className="muted mt-8 max-w-md text-base leading-7">
+            Study a little smarter. Find your focus. Take the next career step.
+            One calm space for everything you’re working toward.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-4">
+            <Link to="/dashboard" className="link-button">
+              Find your flow <ArrowRight size={17} />
             </Link>
-            <Link to="/resources">
-              <Button variant="secondary">Browse resources</Button>
+            <Link
+              to="/study"
+              className="flex items-center gap-2 px-2 text-sm font-semibold"
+            >
+              Explore the study room <ArrowUpRight size={16} />
             </Link>
-          </motion.div>
-
-          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.26, duration: 0.45 }} className="grid gap-3 pt-4 sm:grid-cols-2">
-            <MiniFeature icon={<CheckCircle2 size={18} />} title="Task list" desc="Fast task capture, persists locally." />
-            <MiniFeature icon={<Timer size={18} />} title="Pomodoro" desc="Focus/break timer with custom minutes." />
-            <MiniFeature icon={<BriefcaseBusiness size={18} />} title="Applications" desc="Track status + next follow-up." />
-            <MiniFeature icon={<Sparkles size={18} />} title="Tiny AI" desc="Optional assistant for bullets/interviews." />
-          </motion.div>
+          </div>
+          <p className="muted mt-5 flex items-center gap-2 text-xs">
+            <Check size={14} />
+            Jump right in. An account is optional.
+          </p>
         </div>
-
-        <Card className="p-6 border-amber-100 dark:border-slate-700">
-          <div className="space-y-4">
-            <div className="text-sm font-semibold text-amber-900 dark:text-amber-100">Quick start</div>
-
-            <div className="grid gap-3">
-              <div className="rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-amber-100/50 p-4 dark:border-slate-600 dark:bg-gradient-to-br dark:from-slate-900 dark:to-slate-800 dark:shadow-inner">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="text-xs text-amber-700 dark:text-amber-300">Today</div>
-                    <div className="pt-1 text-sm font-semibold text-amber-900 dark:text-slate-50">
-                      {stats.remaining} tasks left • {stats.totalApps} applications tracked
-                    </div>
-                  </div>
-                  <span className="text-2xl">📊</span>
-                </div>
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.1 }}
+          className="soft-grid relative isolate overflow-hidden rounded-[2.5rem] border border-sage-200 bg-[#edf1df] p-6 dark:border-slate-700 dark:bg-[#24372c] sm:p-9"
+        >
+          <div className="flex items-center justify-between">
+            <span className="eyebrow">YOUR NEXT CHAPTER, IN PROGRESS</span>
+            <Sparkles size={19} className="text-sage-600" />
+          </div>
+          <div className="relative mt-8 rounded-2xl border border-white/80 bg-white p-5 shadow-[0_12px_40px_-18px_#526b49] dark:border-slate-600 dark:bg-slate-900">
+            <div className="mb-4 flex items-center justify-between">
+              <div>
+                <p className="muted text-[10px] font-bold uppercase tracking-widest">
+                  A little inspiration
+                </p>
+                <h2 className="mt-1 text-lg font-semibold">
+                  One thing at a time.
+                </h2>
               </div>
-
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/40 dark:border-slate-700 dark:bg-slate-800/60 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-sm font-medium text-amber-900 dark:text-amber-100">Add a task</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-300 pt-1">e.g., Apply to 2 roles</div>
-                  </div>
-                  <span className="text-2xl">✍️</span>
-                </div>
-                <div className="pt-2 flex gap-2">
-                  <Input
-                    value={quickTask}
-                    onChange={(e) => setQuickTask(e.target.value)}
-                    placeholder="What's next?"
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter") {
-                        tasks.addTask(quickTask);
-                        setQuickTask("");
-                      }
-                    }}
-                  />
-                  <Button
-                    onClick={() => {
-                      tasks.addTask(quickTask);
-                      setQuickTask("");
-                    }}
-                  >
-                    Add
-                  </Button>
-                </div>
+              <span className="rounded-lg bg-[#eee9f7] p-2 text-[#776093]">
+                <BookOpen size={19} />
+              </span>
+            </div>
+            {[
+              "Review a tricky concept",
+              "Make time for deep work",
+              "Find your next opportunity",
+            ].map((t, i) => (
+              <div
+                key={t}
+                className="flex items-center gap-3 border-t border-sage-100 py-3 text-sm dark:border-slate-700"
+              >
+                <span
+                  className={`grid h-5 w-5 place-items-center rounded-full ${i === 0 ? "bg-sage-600 text-white" : "border border-sage-200"}`}
+                >
+                  {i === 0 && <Check size={12} />}
+                </span>
+                <span className={i === 0 ? "muted line-through" : ""}>{t}</span>
               </div>
-
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/40 dark:border-slate-700 dark:bg-slate-800/60 p-4">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <div className="text-sm font-medium text-amber-900 dark:text-amber-100">Start a focus session</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-300 pt-1">
-                      {pomo.mode === "focus" ? `${pomo.focusMinutes} min focus` : `${pomo.breakMinutes} min break`}
-                    </div>
-                  </div>
-                  <span className="text-2xl">⏱️</span>
-                </div>
-                <div className="pt-2">
-                  <Button
-                    className="w-full"
-                    onClick={() => {
-                      if (!pomo.running) pomo.start();
-                    }}
-                  >
-                    Focus now
-                  </Button>
-                </div>
+            ))}
+          </div>
+          <div className="relative mt-5 flex items-center gap-4">
+            <div className="rounded-2xl bg-[#f6edce] px-5 py-3 text-[#5b5132] shadow-sm">
+              <div className="flex items-center gap-2 text-[10px] font-bold uppercase tracking-widest">
+                <Timer size={13} />A fresh start
               </div>
-
-              <div className="rounded-2xl border border-amber-200 bg-amber-50/40 dark:border-slate-700 dark:bg-slate-800/60 p-4">
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <div className="text-sm font-medium text-amber-900 dark:text-amber-100">Pin an application</div>
-                  <span className="text-2xl">💼</span>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <Input value={quickCompany} onChange={(e) => setQuickCompany(e.target.value)} placeholder="Company" />
-                  <Input value={quickRole} onChange={(e) => setQuickRole(e.target.value)} placeholder="Role" />
-                </div>
-                <div className="pt-2">
-                  <Button
-                    className="w-full"
-                    onClick={() => {
-                      if (!quickCompany.trim() || !quickRole.trim()) return;
-                      apps.add({
-                        company: quickCompany.trim(),
-                        role: quickRole.trim(),
-                        status: "Interested",
-                        link: undefined,
-                        nextFollowUp: undefined,
-                        notes: undefined
-                      });
-                      setQuickCompany("");
-                      setQuickRole("");
-                    }}
-                  >
-                    Save
-                  </Button>
-                </div>
-
+              <div className="mt-1 text-3xl font-bold tabular-nums tracking-tight">
+                25:00
               </div>
+              <p className="mt-1 text-xs">Just you and your next step.</p>
+            </div>
+            <div className="ml-auto w-32 sm:w-40">
+              <CompyMascot size={160} />
             </div>
           </div>
-        </Card>
+          <div className="mt-3 text-right text-xs font-semibold text-sage-700 dark:text-sage-200">
+            Compy’s rooting for you.
+          </div>
+        </motion.div>
       </section>
-
-      <section className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-sm font-semibold text-amber-900 dark:text-amber-100">About</div>
-              <div className="pt-2 text-sm text-slate-600 dark:text-slate-300">
-                A lightweight tool designed for people actively applying. Keep momentum with simple habits: today's tasks, a focus timer, and a clean application log.
-              </div>
-            </div>
-            <span className="text-3xl">📝</span>
+      <section>
+        <div className="mb-7 flex items-end justify-between gap-4">
+          <div>
+            <p className="eyebrow">A place for your possibilities</p>
+            <h2 className="mt-3 text-3xl font-bold tracking-tight">
+              Less juggling. More doing.
+            </h2>
           </div>
-        </Card>
-        <Card>
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-sm font-semibold text-amber-900 dark:text-amber-100">Stay on track</div>
-              <div className="pt-2 text-sm text-slate-600 dark:text-slate-300">
-                Track applications with one clear next step, add follow-up dates, and keep notes in one place so nothing slips.
+          <span className="muted hidden text-sm sm:block">
+            Your pace. Your path.
+          </span>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            {
+              title: "Make it stick.",
+              subtitle: "THE STUDY ROOM",
+              body: "Turn what you’re learning into flashcards. Flip, recall, and revisit the ones that need a little more love.",
+              to: "/study",
+              icon: BookOpen,
+              color: "bg-[#eee9f7] text-[#74608e]",
+            },
+            {
+              title: "Find your focus.",
+              subtitle: "YOUR DAILY RHYTHM",
+              body: "A short task list, a gentle focus timer, and a daily goal. Small wins that add up to something good.",
+              to: "/dashboard",
+              icon: Timer,
+              color: "bg-[#eef1d9] text-sage-700",
+            },
+            {
+              title: "Keep doors open.",
+              subtitle: "THE CAREER BOARD",
+              body: "Organize opportunities, stay on top of follow-ups, and give every application a clear next step.",
+              to: "/applications",
+              icon: BriefcaseBusiness,
+              color: "bg-[#faeadd] text-[#986642]",
+            },
+          ].map(({ title, subtitle, body, to, icon: Icon, color }) => (
+            <Link
+              key={to}
+              to={to}
+              className="group rounded-3xl border border-sage-200/70 bg-white p-7 transition duration-200 hover:-translate-y-1 hover:shadow-lg dark:border-slate-700 dark:bg-slate-900"
+            >
+              <div className={`mb-7 inline-flex rounded-2xl p-3 ${color}`}>
+                <Icon size={24} />
               </div>
-            </div>
-            <span className="text-3xl">📌</span>
-          </div>
-        </Card>
-        <Card>
-          <div className="flex items-start justify-between gap-2">
-            <div>
-              <div className="text-sm font-semibold text-amber-900 dark:text-amber-100">Build habits</div>
-              <div className="pt-2 text-sm text-slate-600 dark:text-slate-300">
-                Stay focused with Pomodoro timers, celebrate wins, and develop steady progress in your career journey.
-              </div>
-            </div>
-            <span className="text-3xl">✨</span>
-          </div>
-        </Card>
-
+              <p className="muted text-[10px] font-bold tracking-[0.16em]">
+                {subtitle}
+              </p>
+              <h3 className="mt-2 text-2xl font-semibold tracking-tight">
+                {title}
+              </h3>
+              <p className="muted mt-3 text-sm leading-6">{body}</p>
+              <ArrowUpRight
+                size={20}
+                className="mt-6 transition-transform group-hover:translate-x-1 group-hover:-translate-y-1"
+              />
+            </Link>
+          ))}
+        </div>
       </section>
-    </div>
-  );
-}
-
-function MiniFeature({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
-  return (
-    <div className="flex items-start gap-2 rounded-2xl border border-amber-200 bg-amber-50/60 p-3 shadow-soft dark:bg-slate-800/60 dark:border-slate-700">
-      <div className="mt-0.5 grid h-8 w-8 place-items-center rounded-xl bg-amber-600 text-white dark:bg-amber-600">{icon}</div>
-      <div>
-        <div className="text-sm font-medium text-amber-900 dark:text-amber-100">{title}</div>
-        <div className="text-xs text-amber-700 dark:text-amber-300">{desc}</div>
-      </div>
+      <section className="flex flex-col items-center gap-6 rounded-[2rem] bg-[#e9eddd] px-6 py-8 text-center dark:bg-[#25362b] sm:flex-row sm:px-10 sm:text-left">
+        <CompyMascot size={130} />
+        <div className="flex-1">
+          <p className="eyebrow">A little buddy for the big stuff</p>
+          <h2 className="mt-2 text-3xl font-bold tracking-tight">
+            Meet Compy. Your next-step sidekick.
+          </h2>
+          <p className="muted mt-3 max-w-xl text-sm leading-6">
+            A friendly face for résumé ideas, interview prep, and getting
+            unstuck. Open Compy whenever you need a nudge.
+          </p>
+        </div>
+        <Button onClick={() => useCompy.getState().open()}>
+          Say hi to Compy <Sparkles size={16} />
+        </Button>
+      </section>
     </div>
   );
 }

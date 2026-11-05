@@ -11,7 +11,7 @@ export function Button({
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant }) {
   const styles =
     variant === "primary"
-      ? "bg-amber-600 text-white hover:bg-amber-700 dark:bg-amber-500 dark:text-slate-950 dark:hover:bg-amber-400"
+      ? "bg-sage-700 text-white hover:bg-sage-600 dark:bg-sage-300 dark:text-slate-950 dark:hover:bg-sage-200"
       : variant === "secondary"
         ? "bg-sage-100 text-sage-900 hover:bg-sage-200 dark:bg-slate-700 dark:text-amber-50 dark:hover:bg-slate-600"
         : variant === "danger"
@@ -21,9 +21,9 @@ export function Button({
   return (
     <button
       className={cn(
-        "inline-flex items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-medium transition disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition duration-200 active:scale-[0.98] disabled:opacity-50 disabled:active:scale-100",
         styles,
-        className
+        className,
       )}
       {...props}
     >

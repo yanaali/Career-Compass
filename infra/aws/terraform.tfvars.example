@@ -3,6 +3,12 @@ name            = "career-compass"
 domain_name     = "compass.example.com"
 certificate_arn = "arn:aws:acm:ca-central-1:123456789012:certificate/REPLACE"
 ai_secret_arn   = "arn:aws:secretsmanager:ca-central-1:123456789012:secret:career-compass-ai-REPLACE"
+# ARN only; enter the Resend key in Secrets Manager, never here.
+contact_secret_arn = "arn:aws:secretsmanager:ca-central-1:123456789012:secret:career-compass/contact-AbCdEf"
+contact_from_email = "contact@aaliyanm.dev"
+contact_to_email   = "amuham45@uwo.ca"
+# Optional; enables the localhost:5173 Cognito callback alongside production.
+enable_local_cognito_callback = false
 web_image       = "123456789012.dkr.ecr.ca-central-1.amazonaws.com/career-compass/web:release-1"
 api_image       = "123456789012.dkr.ecr.ca-central-1.amazonaws.com/career-compass/api:release-1"
 ai_image        = "123456789012.dkr.ecr.ca-central-1.amazonaws.com/career-compass/ai:release-1"

@@ -73,10 +73,14 @@ resource "aws_cognito_user_pool_client" "web" {
   allowed_oauth_flows_user_pool_client = true
   allowed_oauth_flows                  = ["code"]
   allowed_oauth_scopes                 = ["openid", "email", "profile"]
-  supported_identity_providers         = ["COGNITO"]
-  callback_urls                        = ["https://${var.domain_name}/login/oauth2/code/cognito"]
-  logout_urls                          = ["https://${var.domain_name}/"]
-  prevent_user_existence_errors        = "ENABLED"
+  # Google is configured outside Terraform; keep its OAuth credentials out of state.
+  supported_identity_providers = ["COGNITO", "Google"]
+  callback_urls = concat(
+    ["https://${var.domain_name}/login/oauth2/code/cognito"],
+    var.enable_local_cognito_callback ? ["http://localhost:5173/login/oauth2/code/cognito"] : []
+  )
+  logout_urls                   = ["https://${var.domain_name}/"]
+  prevent_user_existence_errors = "ENABLED"
 }
 resource "aws_cognito_user_pool_domain" "main" {
   domain       = "${var.name}-${data.aws_caller_identity.current.account_id}"

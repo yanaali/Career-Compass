@@ -6,6 +6,9 @@ import { DashboardPage } from "./pages/DashboardPage";
 import { ResourcesPage } from "./pages/ResourcesPage";
 import { ContactPage } from "./pages/ContactPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
+import { StudyPage } from "./pages/StudyPage";
+import { ApplicationsPage } from "./pages/ApplicationsPage";
+import { AccountPage } from "./pages/AccountPage";
 
 export const router = createBrowserRouter([
   {
@@ -14,9 +17,12 @@ export const router = createBrowserRouter([
     children: [
       { index: true, element: <HomePage /> },
       { path: "dashboard", element: <DashboardPage /> },
+      { path: "study", element: <StudyPage /> },
+      { path: "applications", element: <ApplicationsPage /> },
+      { path: "account", element: <AccountPage /> },
       { path: "resources", element: <ResourcesPage /> },
       { path: "contact", element: <ContactPage /> },
-      { path: "*", element: <NotFoundPage /> }
-    ]
-  }
+      { path: "*", element: <NotFoundPage /> },
+    ],
+  },
 ]);

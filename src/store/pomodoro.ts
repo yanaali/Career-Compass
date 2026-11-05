@@ -1,14 +1,17 @@
 import { create } from "zustand";
 import { loadJSON, saveJSON } from "../lib/storage";
+import { useStudy } from "./study";
 
 type Mode = "focus" | "break";
-
-type State = {
+type Persist = {
   mode: Mode;
   secondsLeft: number;
   running: boolean;
   focusMinutes: number;
   breakMinutes: number;
+  endsAt: number | null;
+};
+type State = Persist & {
   setMinutes: (focus: number, brk: number) => void;
   start: () => void;
   pause: () => void;
@@ -16,56 +19,84 @@ type State = {
   tick: () => void;
   switchMode: () => void;
 };
-
 const KEY = "cc_pomodoro_v1";
-
-type Persist = Pick<State, "mode" | "secondsLeft" | "running" | "focusMinutes" | "breakMinutes">;
-
-export const usePomodoro = create<State>((set, get) => ({
-  ...loadJSON<Persist>(KEY, {
-    mode: "focus",
-    secondsLeft: 25 * 60,
-    running: false,
-    focusMinutes: 25,
-    breakMinutes: 5
-  }),
-  setMinutes: (focus, brk) => {
-    const next: Persist = { ...get(), focusMinutes: focus, breakMinutes: brk, running: false, mode: "focus", secondsLeft: focus * 60 };
-    saveJSON(KEY, next);
-    set(next);
-  },
-  start: () => {
-    const next: Persist = { ...get(), running: true };
-    saveJSON(KEY, next);
-    set(next);
-  },
-  pause: () => {
-    const next: Persist = { ...get(), running: false };
-    saveJSON(KEY, next);
-    set(next);
-  },
-  reset: () => {
-    const focus = get().focusMinutes;
-    const next: Persist = { ...get(), mode: "focus", secondsLeft: focus * 60, running: false };
-    saveJSON(KEY, next);
-    set(next);
-  },
-  tick: () => {
-    const s = get().secondsLeft;
-    if (!get().running) return;
-    if (s <= 0) {
-      get().switchMode();
-      return;
-    }
-    const next: Persist = { ...get(), secondsLeft: s - 1 };
-    saveJSON(KEY, next);
-    set(next);
-  },
-  switchMode: () => {
-    const mode = get().mode === "focus" ? "break" : "focus";
-    const mins = mode === "focus" ? get().focusMinutes : get().breakMinutes;
-    const next: Persist = { ...get(), mode, secondsLeft: mins * 60, running: false };
+const saved = loadJSON<Partial<Persist>>(KEY, {});
+const initial: Persist = {
+  mode: saved.mode ?? "focus",
+  secondsLeft: saved.secondsLeft ?? 1500,
+  focusMinutes: saved.focusMinutes ?? 25,
+  breakMinutes: saved.breakMinutes ?? 5,
+  running: false,
+  endsAt: null,
+};
+// Restore paused: focus time is never attributed to another account after a reload.
+export const usePomodoro = create<State>((set, get) => {
+  function commit(patch: Partial<Persist>) {
+    const { mode, secondsLeft, running, focusMinutes, breakMinutes, endsAt } = {
+      ...get(),
+      ...patch,
+    };
+    const next = {
+      mode,
+      secondsLeft,
+      running,
+      focusMinutes,
+      breakMinutes,
+      endsAt,
+    };
     saveJSON(KEY, next);
     set(next);
   }
-}));
+  return {
+    ...initial,
+    setMinutes: (focus, brk) => {
+      const focusMinutes = Math.max(5, Math.min(90, Math.round(focus) || 25));
+      const breakMinutes = Math.max(1, Math.min(30, Math.round(brk) || 5));
+      commit({
+        focusMinutes,
+        breakMinutes,
+        secondsLeft: focusMinutes * 60,
+        mode: "focus",
+        running: false,
+        endsAt: null,
+      });
+    },
+    start: () => {
+      if (!get().running)
+        commit({
+          running: true,
+          endsAt: Date.now() + get().secondsLeft * 1000,
+        });
+    },
+    pause: () => {
+      get().tick();
+      commit({ running: false, endsAt: null });
+    },
+    reset: () =>
+      commit({
+        running: false,
+        endsAt: null,
+        secondsLeft: get().focusMinutes * 60,
+        mode: "focus",
+      }),
+    tick: () => {
+      const { running, endsAt, mode, focusMinutes } = get();
+      if (!running || endsAt === null) return;
+      const secondsLeft = Math.max(0, Math.ceil((endsAt - Date.now()) / 1000));
+      if (secondsLeft === 0) {
+        get().switchMode();
+        if (mode === "focus") useStudy.getState().recordFocus(focusMinutes);
+      } else if (secondsLeft !== get().secondsLeft) set({ secondsLeft });
+    },
+    switchMode: () => {
+      const mode = get().mode === "focus" ? "break" : "focus";
+      commit({
+        mode,
+        secondsLeft:
+          (mode === "focus" ? get().focusMinutes : get().breakMinutes) * 60,
+        running: false,
+        endsAt: null,
+      });
+    },
+  };
+});

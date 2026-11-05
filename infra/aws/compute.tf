@@ -23,7 +23,7 @@ resource "aws_iam_role_policy" "secrets" {
   role = aws_iam_role.execution.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [{
     Effect   = "Allow", Action = ["secretsmanager:GetSecretValue"],
-    Resource = [var.ai_secret_arn, aws_db_instance.main.master_user_secret[0].secret_arn]
+    Resource = [var.ai_secret_arn, var.contact_secret_arn, aws_db_instance.main.master_user_secret[0].secret_arn]
   }] })
 }
 resource "aws_iam_role" "task" {
@@ -74,6 +74,8 @@ resource "aws_ecs_task_definition" "main" {
         { name = "SPRING_PROFILES_ACTIVE", value = "oidc" },
         { name = "OIDC_ISSUER_URI", value = "https://cognito-idp.${var.region}.amazonaws.com/${aws_cognito_user_pool.main.id}" },
         { name = "OIDC_CLIENT_ID", value = aws_cognito_user_pool_client.web.id },
+        { name = "CONTACT_FROM_EMAIL", value = var.contact_from_email },
+        { name = "CONTACT_TO_EMAIL", value = var.contact_to_email },
         { name = "DATABASE_URL", value = "jdbc:postgresql://${aws_db_instance.main.address}:5432/career_compass?sslmode=require" },
         { name = "DATABASE_USER", value = "compass" },
         { name = "AI_SERVICE_URL", value = "http://127.0.0.1:8000" },
@@ -81,7 +83,8 @@ resource "aws_ecs_task_definition" "main" {
       ]),
       secrets = [
         { name = "DATABASE_PASSWORD", valueFrom = local.db_password },
-        { name = "AI_SERVICE_TOKEN", valueFrom = local.ai_token }
+        { name = "AI_SERVICE_TOKEN", valueFrom = local.ai_token },
+        { name = "RESEND_API_KEY", valueFrom = "${var.contact_secret_arn}:resend_api_key::" }
       ],
       logConfiguration = { logDriver = "awslogs", options = local.log_options }
     },

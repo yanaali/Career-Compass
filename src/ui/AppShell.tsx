@@ -1,130 +1,193 @@
-import React from "react";
-import { NavLink } from "react-router-dom";
-import { LayoutDashboard, Sparkles, Mail, Sun, Moon } from "lucide-react";
-import { cn } from "../lib/format";
+import { useEffect } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import {
+  BookOpen,
+  BriefcaseBusiness,
+  LayoutDashboard,
+  Moon,
+  Sun,
+  ArrowUpRight,
+  UserRound,
+} from "lucide-react";
+import { MotionConfig } from "framer-motion";
 import { AnimatedOutlet } from "./AnimatedOutlet";
 import { useTheme } from "../store/theme";
-import { AiAssistantButton } from "./AiAssistant";
+import { CompyWidget } from "./AiAssistant";
 import { useApplications } from "../store/applications";
+import { usePomodoro } from "../store/pomodoro";
+import { useAccount } from "../store/account";
+import { StudySync, useStudySync } from "./StudySync";
 
+const links = [
+  { to: "/dashboard", label: "My day", icon: LayoutDashboard },
+  { to: "/study", label: "Study room", icon: BookOpen },
+  { to: "/applications", label: "Career board", icon: BriefcaseBusiness },
+];
 export function AppShell() {
-  React.useEffect(() => { void useApplications.getState().initializeAuth(); }, []);
-  return (
-    <div className="min-h-screen bg-gradient-cozy dark:bg-gradient-cozy-dark">
-      <header className="sticky top-0 z-20 border-b border-amber-100 bg-white/70 backdrop-blur dark:bg-slate-950/90 dark:border-slate-700">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="flex items-center gap-2">
-            <div className="relative grid h-9 w-9 place-items-center rounded-2xl bg-gradient-to-br from-amber-500 via-orange-400 to-sage-500 text-white shadow-warm dark:from-amber-400 dark:via-orange-300 dark:to-sage-400">
-              <div className="absolute inset-1 rounded-full border border-white/35" />
-              <div className="absolute h-2.5 w-[2px] origin-bottom rounded-full bg-white/90 rotate-45" />
-              <div className="absolute h-2.5 w-[2px] origin-bottom rounded-full bg-white/90 -rotate-45" />
-              <div className="absolute h-2 w-2 rounded-full bg-white/90" />
-              <div className="flex items-center justify-center gap-[2px] font-black tracking-[-0.18em] text-[1.05rem] leading-none">
-                <span className="inline-block -rotate-12">C</span>
-                <span className="inline-block rotate-12">C</span>
-              </div>
-            </div>
-            <div className="leading-tight text-slate-900 dark:text-slate-100">
-              <div className="font-semibold">Career Compass</div>
-              <div className="text-xs text-amber-600 dark:text-amber-400">Focus • Apply • Follow up</div>
-            </div>
-          </div>
-
-          <nav className="hidden items-center gap-2 md:flex">
-            <TopLink to="/" label="Home" icon={<Sparkles size={16} />} />
-            <TopLink to="/dashboard" label="Dashboard" icon={<LayoutDashboard size={16} />} />
-            <TopLink to="/resources" label="Resources" icon={<Sparkles size={16} />} />
-            <TopLink to="/contact" label="Contact" icon={<Mail size={16} />} />
-          </nav>
-
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <AiAssistantButton />
-            <a
-              href="https://github.com/"
-              target="_blank"
-              rel="noreferrer"
-              className="hidden rounded-xl border border-slate-200 px-3 py-2 text-sm text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800 md:inline-flex"
-              title="See the code on GitHub."
-            >
-              GitHub
-            </a>
-          </div>
-        </div>
-
-        <div className="mx-auto flex max-w-6xl gap-1 px-4 pb-3 md:hidden">
-          <BottomLink to="/" label="Home" />
-          <BottomLink to="/dashboard" label="Dashboard" />
-          <BottomLink to="/resources" label="Resources" />
-          <BottomLink to="/contact" label="Contact" />
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <AnimatedOutlet />
-      </main>
-
-      <footer className="border-t border-amber-100 bg-white/50 dark:bg-slate-950/90 dark:border-slate-700">
-        <div className="mx-auto max-w-6xl px-4 py-8 text-sm text-slate-600 dark:text-slate-300">
-          <div className="flex flex-col gap-2 md:flex-row md:items-center md:justify-between">
-            <div>© {new Date().getFullYear()} Career Compass</div>
-            <div className="flex gap-3">
-              <a className="hover:underline" href="/contact">Contact</a>
-              <a className="hover:underline" href="/resources">Resources</a>
-              <a className="hover:underline" href="https://opensource.org/licenses/MIT" target="_blank" rel="noreferrer">MIT</a>
-            </div>
-          </div>
-        </div>
-      </footer>
-    </div>
-  );
-}
-
-function ThemeToggle() {
   const { theme, toggle } = useTheme();
-  const isDark = theme === "dark";
+  const user = useAccount((s) => s.user);
+  const sync = useStudySync();
+  const location = useLocation();
+  const waitingForStudy =
+    user && !sync.ready && ["/dashboard", "/study"].includes(location.pathname);
+  useEffect(() => {
+    void useApplications.getState().initializeAuth();
+    void useAccount.getState().initialize();
+  }, []);
+  useEffect(() => {
+    const id = setInterval(() => usePomodoro.getState().tick(), 500);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [location.pathname]);
   return (
-    <button
-      onClick={toggle}
-      className="inline-flex items-center gap-2 rounded-xl border border-amber-200 bg-white/70 px-3 py-2 text-sm text-slate-700 hover:bg-amber-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:hover:bg-slate-700"
-      aria-label="Toggle theme"
-      title={isDark ? "Switch to light mode" : "Switch to dark mode"}
-    >
-      {isDark ? <Sun size={16} /> : <Moon size={16} />}
-      <span className="hidden sm:inline">{isDark ? "Light" : "Dark"}</span>
-    </button>
-  );
-}
-
-function TopLink({ to, label, icon }: { to: string; label: string; icon: React.ReactNode }) {
-  return (
-    <NavLink
-      to={to}
-      className={({ isActive }) =>
-        cn(
-          "inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-700 transition-colors hover:bg-amber-100 dark:text-slate-200 dark:hover:bg-slate-800",
-          isActive && "bg-amber-200 font-medium text-amber-900 shadow-sm dark:bg-amber-500/20 dark:text-amber-100 dark:border dark:border-amber-400/30"
-        )
-      }
-    >
-      {icon}
-      {label}
-    </NavLink>
-  );
-}
-
-function BottomLink({ to, label }: { to: string; label: string }) {
-  return (
-    <NavLink
-      to={to}
-      className={({ isActive }) =>
-        cn(
-          "flex-1 rounded-xl px-3 py-2 text-center text-sm text-slate-700 transition-colors hover:bg-amber-100 dark:text-slate-200 dark:hover:bg-slate-800",
-          isActive && "bg-amber-200 font-medium text-amber-900 dark:bg-amber-500/20 dark:text-amber-100 dark:border dark:border-amber-400/30"
-        )
-      }
-    >
-      {label}
-    </NavLink>
+    <MotionConfig reducedMotion="user">
+      <div className="flex min-h-screen flex-col">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-xl focus:bg-white focus:p-4"
+        >
+          Skip to content
+        </a>
+        <header className="sticky top-0 z-30 border-b border-sage-200/60 bg-[#faf9f5]/95 backdrop-blur-lg dark:border-slate-800 dark:bg-[#131c19]/95">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-4 sm:px-8">
+            <Link
+              to="/"
+              className="flex shrink-0 items-center gap-2.5"
+              aria-label="Career Compass home"
+            >
+              <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#344e40] text-lg font-black tracking-[-0.13em] text-[#eff2ce]">
+                CC
+              </span>
+              <span className="hidden text-sm font-bold tracking-tight sm:block">
+                career
+                <br />
+                <span className="text-sage-600 dark:text-sage-300">
+                  compass.
+                </span>
+              </span>
+            </Link>
+            <nav
+              aria-label="Main navigation"
+              className="hidden items-center gap-1 md:flex"
+            >
+              {links.map(({ to, label, icon: Icon }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  className={({ isActive }) =>
+                    `flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium transition-colors ${isActive ? "bg-sage-100 text-sage-700 dark:bg-slate-700 dark:text-sage-200" : "muted hover:bg-sage-50 dark:hover:bg-slate-800"}`
+                  }
+                >
+                  <Icon size={16} />
+                  {label}
+                </NavLink>
+              ))}
+            </nav>
+            <div className="flex items-center gap-2">
+              <Link
+                to="/resources"
+                className="muted hidden px-2 text-xs font-semibold lg:block"
+              >
+                Resources
+              </Link>
+              <button
+                className="icon-button"
+                onClick={toggle}
+                aria-label={
+                  theme === "dark" ? "Use light theme" : "Use dark theme"
+                }
+              >
+                {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+              <Link
+                to="/account"
+                className="flex items-center gap-2 rounded-full border border-sage-300 px-4 py-2.5 text-xs font-semibold dark:border-slate-600"
+              >
+                <UserRound size={15} />
+                <span className="max-w-24 truncate">
+                  {user ? user.displayName.split(" ")[0] : "Sign in"}
+                </span>
+              </Link>
+            </div>
+          </div>
+          <nav
+            aria-label="Mobile navigation"
+            className="mx-auto flex max-w-7xl gap-1 px-3 pb-3 md:hidden"
+          >
+            {links.map(({ to, label, icon: Icon }) => (
+              <NavLink
+                key={to}
+                to={to}
+                className={({ isActive }) =>
+                  `flex flex-1 items-center justify-center gap-1.5 rounded-xl px-1 py-2 text-xs font-semibold ${isActive ? "bg-sage-100 text-sage-700 dark:bg-slate-700 dark:text-sage-200" : "muted"}`
+                }
+              >
+                <Icon size={14} />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+        </header>
+        <StudySync />
+        <main
+          id="main-content"
+          tabIndex={-1}
+          className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 outline-none sm:px-8 sm:py-10"
+        >
+          {waitingForStudy ? (
+            <div className="empty-state" role="status">
+              <p className="font-semibold">
+                {sync.status === "error"
+                  ? "Your study space couldn't open just yet."
+                  : "Opening your study space…"}
+              </p>
+              <p className="muted mt-2 text-sm">
+                {sync.status === "error"
+                  ? sync.error
+                  : "Getting your saved plans and progress."}
+              </p>
+              {sync.status === "error" && (
+                <button
+                  type="button"
+                  className="link-button mt-4"
+                  onClick={sync.retry}
+                >
+                  Try again
+                </button>
+              )}
+            </div>
+          ) : (
+            <AnimatedOutlet />
+          )}
+        </main>
+        <footer className="mt-12 border-t border-sage-200/70 pb-24 pt-7 dark:border-slate-800 sm:pb-8">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 text-xs sm:px-8">
+            <div>
+              <span className="font-semibold">
+                Small steps. Big possibilities.
+              </span>
+              <p className="muted mt-1">
+                © {new Date().getFullYear()} Career Compass
+              </p>
+            </div>
+            <div className="muted flex gap-5 sm:pr-36">
+              <Link to="/resources">Resources</Link>
+              <Link to="/contact">Say hello</Link>
+              <a
+                href="https://github.com/yanaali/Career-Compass"
+                target="_blank"
+                rel="noreferrer"
+                className="flex items-center gap-1"
+              >
+                GitHub <ArrowUpRight size={13} />
+              </a>
+            </div>
+          </div>
+        </footer>
+        <CompyWidget />
+      </div>
+    </MotionConfig>
   );
 }

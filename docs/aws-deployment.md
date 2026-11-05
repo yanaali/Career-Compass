@@ -11,7 +11,7 @@ Career Compass is deployed in **ca-central-1**. This guide describes how to depl
 | Cognito | Invitation-only user pool, OIDC authorization code + PKCE login |
 | ECS/Fargate + ECR | Three container images: React/nginx, Java API, internal Python AI service |
 | ALB + ACM | HTTPS entry point on your hostname; HTTP redirects to HTTPS |
-| Secrets Manager | RDS-managed database password and references to your existing AI secret |
+| Secrets Manager | RDS-managed database password and references to existing AI and contact secrets |
 | CloudWatch | Application logs with 30-day retention |
 | VPC | Two public and two private subnets, Internet Gateway, S3 gateway endpoint; no NAT gateway |
 
@@ -29,6 +29,8 @@ You need:
 - A hostname you control, such as `compass.example.com`.
 - A validated ACM certificate **in ca-central-1** for that hostname.
 - A Secrets Manager secret in ca-central-1 using the default Secrets Manager KMS key, containing JSON keys `openai_api_key` and `service_token`. Set the latter to a long random value. Enter secret values through your secret-management workflow, never in Terraform variables or source files.
+- The existing `career-compass/contact` secret, also using the default Secrets Manager KMS key, with JSON key `resend_api_key`. Supply only its full ARN in `contact_secret_arn`. The contact sender/recipient are nonsecret variables; see [contact email](contact-email.md).
+- Google already configured manually as a Cognito social IdP. Terraform preserves `supported_identity_providers = ["COGNITO", "Google"]` but does not create/import that IdP or store its OAuth credentials. For a fresh installation, configure the provider before applying this client configuration.
 - A protected Terraform state location. Local state is ignored by Git; configure an encrypted, access-controlled remote backend for shared use. State/plan files still contain infrastructure and identity metadata.
 
 Copy `infra/aws/terraform.tfvars.example` to `infra/aws/terraform.tfvars`, replace account IDs/ARNs/hostname/image tags, and leave `enable_service=false` initially. Keep tags unique because the ECR repositories use immutable tags.
@@ -64,7 +66,7 @@ Flyway enables pgvector and creates the schema during API startup. RDS supports 
 
 ## First login and checks
 
-Create/invite a user in the Cognito user pool shown by `cognito_user_pool_id`. Public sign-up is disabled. Visit the dashboard, select **Sign in to your workspace**, and complete Cognito login. Spring uses the stable issuer/subject as the owner. Tokens stay in the backend session; the frontend uses HTTP-only cookies and CSRF headers. The app's sign-out invalidates its session; Cognito can retain its own SSO session.
+Create/invite a native user in the Cognito user pool shown by `cognito_user_pool_id`. Native public sign-up is disabled; social sign-in uses the existing Google provider. On the Career board, select **Sign in to your workspace**, or choose **Continue with Google** on the account page. Both use Cognito. Spring retains the stable issuer/subject as the career owner and opens a personal study session with a separate account UUID. Tokens stay in the backend session; the frontend uses HTTP-only cookies and CSRF headers. Personal and career logout controls clear their own sessions; Cognito can retain its SSO session. See [personal accounts](personal-accounts.md) for identity preservation and local callback setup. No Google client credentials are passed to ECS.
 
 Verify these user-visible workflows before considering the deployment complete:
 

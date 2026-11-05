@@ -1,10 +1,14 @@
 # Career Compass
 
-Career Compass combines React/TypeScript, a Spring Boot API, PostgreSQL/pgvector, private S3 document storage, and a Python/LangChain career copilot. Connect the dashboard to save applications, upload career documents, and ask questions with source references. The application is deployed on AWS in Canada Central, with infrastructure defined in Terraform. Follow the deployment guide to configure your own account.
+Career Compass combines React/TypeScript, a Spring Boot API, PostgreSQL/pgvector, private S3 document storage, and a Python/LangChain career copilot. Connect the Career board to save applications, upload career documents, and ask Compy questions with source references. The application is deployed on AWS in Canada Central, with infrastructure defined in Terraform. Follow the deployment guide to configure your own account.
 
 - [Run the new backend](docs/backend-setup.md)
 - [AWS deployment](docs/aws-deployment.md)
 - [Architecture and implementation roadmap](docs/architecture.md)
+- [Personal accounts and Google sign-in](docs/personal-accounts.md)
+- [Contact email with Resend](docs/contact-email.md)
+
+The study room includes flashcard sets and active-recall practice. My Day combines priority tasks, follow-up reminders, and focus sessions with a daily goal. The career board supports search, filters, and editing. Compy, a small dinosaur sidekick, opens from any page for study and career questions. Guest mode works immediately; personal accounts sync study data separately from the secure career workspace.
 
 The browser-only demo below continues to work without Java or a database.
 
@@ -53,16 +57,17 @@ That standalone setup supports only the original generic helper. For server-back
 
 ## Project structure
 
-- `src/pages`  -  routes (Home, Dashboard, Resources, Contact)
-- `src/components`  -  reusable UI
-- `src/store`  -  Zustand stores (tasks, pomodoro, applications)
+- `src/pages`  -  Home, My day, Study room, Career board, Account, Resources, Contact
+- `src/ui`  -  reusable UI, Compy, focus timer, and account study sync
+- `src/store`  -  Zustand stores (tasks, study, pomodoro, applications, accounts)
 - `src/lib`  -  helpers, storage, config, API client
-- `server/`  -  Express API (`/api/ai/chat`)
+- `server/`  -  Express API (`/api/ai/chat`, `/api/contact`)
+- `api/contact.js`  -  Vercel contact email function
 
 ## Notes
 
 - Browser mode requires no database. Applications can also be saved to the Spring Boot/PostgreSQL backend; see the setup guide above.
-- Tasks and the timer still use LocalStorage. Connected workspaces use the LangChain copilot; browser-only mode retains the Express helper.
+- Guest study data uses LocalStorage; personal accounts sync tasks, study sets, focus history, and goals through Spring Boot. Connected career workspaces use the LangChain copilot; local browser mode uses the Express helper.
 
 ## License
 MIT

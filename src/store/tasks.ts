@@ -6,32 +6,49 @@ export type Task = {
   title: string;
   done: boolean;
   createdAt: string;
+  dueDate?: string;
+  priority?: "normal" | "high";
 };
 
 type State = {
   tasks: Task[];
-  addTask: (title: string) => void;
+  addTask: (
+    title: string,
+    options?: Pick<Task, "dueDate" | "priority">,
+  ) => void;
   toggle: (id: string) => void;
   remove: (id: string) => void;
   clearDone: () => void;
 };
 
-const KEY = "cc_tasks_v1";
+let KEY = "cc_tasks_v1";
+export function setTasksScope(userId: string | null, tasks?: Task[]) {
+  KEY = userId ? `cc_tasks_account_${userId}` : "cc_tasks_v1";
+  useTasks.setState({ tasks: tasks ?? loadJSON<Task[]>(KEY, []) });
+}
 
 export const useTasks = create<State>((set, get) => ({
   tasks: loadJSON<Task[]>(KEY, []),
-  addTask: (title) => {
+  addTask: (title, options = {}) => {
     const t = title.trim();
-    if (!t) return;
+    if (!t || t.length > 300 || get().tasks.length >= 500) return;
     const next = [
-      { id: crypto.randomUUID(), title: t, done: false, createdAt: new Date().toISOString() },
-      ...get().tasks
+      {
+        id: crypto.randomUUID(),
+        title: t,
+        done: false,
+        createdAt: new Date().toISOString(),
+        ...options,
+      },
+      ...get().tasks,
     ];
     saveJSON(KEY, next);
     set({ tasks: next });
   },
   toggle: (id) => {
-    const next = get().tasks.map((t) => (t.id === id ? { ...t, done: !t.done } : t));
+    const next = get().tasks.map((t) =>
+      t.id === id ? { ...t, done: !t.done } : t,
+    );
     saveJSON(KEY, next);
     set({ tasks: next });
   },
@@ -44,5 +61,5 @@ export const useTasks = create<State>((set, get) => ({
     const next = get().tasks.filter((t) => !t.done);
     saveJSON(KEY, next);
     set({ tasks: next });
-  }
+  },
 }));

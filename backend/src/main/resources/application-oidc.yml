@@ -16,6 +16,7 @@ spring:
           cognito:
             provider: cognito
             client-id: ${OIDC_CLIENT_ID}
+            redirect-uri: ${OIDC_REDIRECT_URI:{baseUrl}/login/oauth2/code/cognito}
             client-authentication-method: none
             authorization-grant-type: authorization_code
             scope: openid,profile,email

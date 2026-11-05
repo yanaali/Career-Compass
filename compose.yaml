@@ -31,6 +31,16 @@ services:
       S3_PUBLIC_ENDPOINT: http://localhost:4566
       AI_SERVICE_URL: http://ai:8000
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN:?Set AI_SERVICE_TOKEN in .env}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      CONTACT_FROM_EMAIL: ${CONTACT_FROM_EMAIL:-}
+      CONTACT_TO_EMAIL: ${CONTACT_TO_EMAIL:-}
+      # Optional local Cognito testing. Basic career authentication remains the default.
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-default}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_ISSUER_URI: ${OIDC_ISSUER_URI:-}
+      OIDC_REDIRECT_URI: ${OIDC_REDIRECT_URI:-http://localhost:5173/login/oauth2/code/cognito}
+      # Local Compose publishes HTTP only; the AWS OIDC profile keeps Secure cookies.
+      SERVER_SERVLET_SESSION_COOKIE_SECURE: "false"
     ports:
       - "127.0.0.1:8080:8080"
     depends_on:
