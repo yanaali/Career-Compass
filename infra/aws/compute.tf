@@ -23,7 +23,7 @@ resource "aws_iam_role_policy" "secrets" {
   role = aws_iam_role.execution.id
   policy = jsonencode({ Version = "2012-10-17", Statement = [{
     Effect   = "Allow", Action = ["secretsmanager:GetSecretValue"],
-    Resource = [var.ai_secret_arn, var.contact_secret_arn, aws_db_instance.main.master_user_secret[0].secret_arn]
+    Resource = [var.ai_secret_arn, var.contact_secret_arn, var.app_database_secret_arn]
   }] })
 }
 resource "aws_iam_role" "task" {
@@ -38,7 +38,7 @@ resource "aws_iam_role_policy" "documents" {
   }] })
 }
 locals {
-  db_password = "${aws_db_instance.main.master_user_secret[0].secret_arn}:password::"
+  db_password = "${var.app_database_secret_arn}:password::"
   ai_token    = "${var.ai_secret_arn}:service_token::"
   aws_environment = [
     { name = "AWS_REGION", value = var.region },
@@ -76,7 +76,7 @@ resource "aws_ecs_task_definition" "main" {
         { name = "OIDC_CLIENT_ID", value = aws_cognito_user_pool_client.web.id },
         { name = "CONTACT_FROM_EMAIL", value = var.contact_from_email },
         { name = "CONTACT_TO_EMAIL", value = var.contact_to_email },
-        { name = "DATABASE_URL", value = "jdbc:postgresql://${aws_db_instance.main.address}:5432/career_compass?sslmode=require" },
+        { name = "DATABASE_URL", value = "jdbc:postgresql://${var.app_database_endpoint}:5432/career_compass?sslmode=require" },
         { name = "DATABASE_USER", value = "compass" },
         { name = "AI_SERVICE_URL", value = "http://127.0.0.1:8000" },
         { name = "JAVA_TOOL_OPTIONS", value = "-XX:MaxRAMPercentage=40" }
@@ -91,7 +91,7 @@ resource "aws_ecs_task_definition" "main" {
     {
       name = "ai", image = var.ai_image, essential = true,
       environment = concat(local.aws_environment, [
-        { name = "PGHOST", value = aws_db_instance.main.address },
+        { name = "PGHOST", value = var.app_database_endpoint },
         { name = "PGDATABASE", value = "career_compass" },
         { name = "PGUSER", value = "compass" },
         { name = "PGSSLMODE", value = "require" },

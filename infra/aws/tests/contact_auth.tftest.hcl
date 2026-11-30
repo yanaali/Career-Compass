@@ -14,16 +14,18 @@ mock_provider "aws" {
 }
 
 variables {
-  region             = "ca-central-1"
-  name               = "career-compass"
-  domain_name        = "compass.example.com"
-  certificate_arn    = "arn:aws:acm:ca-central-1:123456789012:certificate/test"
-  ai_secret_arn      = "arn:aws:secretsmanager:ca-central-1:123456789012:secret:test-ai-AbCdEf"
-  contact_secret_arn = "arn:aws:secretsmanager:ca-central-1:123456789012:secret:career-compass/contact-AbCdEf"
-  web_image          = "test/web:test"
-  api_image          = "test/api:test"
-  ai_image           = "test/ai:test"
-  enable_service     = false
+  region                  = "ca-central-1"
+  name                    = "career-compass"
+  domain_name             = "compass.example.com"
+  certificate_arn         = "arn:aws:acm:ca-central-1:123456789012:certificate/test"
+  ai_secret_arn           = "arn:aws:secretsmanager:ca-central-1:123456789012:secret:test-ai-AbCdEf"
+  contact_secret_arn      = "arn:aws:secretsmanager:ca-central-1:123456789012:secret:career-compass/contact-AbCdEf"
+  web_image               = "test/web:test"
+  api_image               = "test/api:test"
+  ai_image                = "test/ai:test"
+  enable_service          = false
+  app_database_endpoint   = "test-recovered.example.ca-central-1.rds.amazonaws.com"
+  app_database_secret_arn = "arn:aws:secretsmanager:ca-central-1:123456789012:secret:rds!db-00000000-0000-0000-0000-000000000000-AbCdEf"
 }
 
 run "contact_and_cognito_configuration" {
@@ -73,4 +75,55 @@ run "optional_local_callback_preserves_production" {
     ])
     error_message = "Local login must use the Cognito callback without replacing production."
   }
+}
+
+run "recovered_database_configuration" {
+  command = plan
+  assert {
+    condition     = one([for container in jsondecode(aws_ecs_task_definition.main.container_definitions) : { for item in container.environment : item.name => item.value } if container.name == "api"])["DATABASE_URL"] == "jdbc:postgresql://${var.app_database_endpoint}:5432/career_compass?sslmode=require"
+    error_message = "The API must use the explicit recovered endpoint with the original database name and TLS."
+  }
+  assert {
+    condition     = one([for container in jsondecode(aws_ecs_task_definition.main.container_definitions) : { for item in container.environment : item.name => item.value } if container.name == "api"])["DATABASE_USER"] == "compass"
+    error_message = "The API database username must stay unchanged."
+  }
+  assert {
+    condition = one([for container in jsondecode(aws_ecs_task_definition.main.container_definitions) : {
+      for item in container.environment : item.name => item.value if contains(["PGHOST", "PGDATABASE", "PGUSER", "PGSSLMODE"], item.name)
+    } if container.name == "ai"]) == { PGHOST = var.app_database_endpoint, PGDATABASE = "career_compass", PGUSER = "compass", PGSSLMODE = "require" }
+    error_message = "The AI service must use the recovered host and preserve its database, username, and TLS."
+  }
+  assert {
+    condition = alltrue([for container in jsondecode(aws_ecs_task_definition.main.container_definitions) :
+      one([for secret in container.secrets : secret.valueFrom if secret.name == (container.name == "api" ? "DATABASE_PASSWORD" : "PGPASSWORD")]) == "${var.app_database_secret_arn}:password::"
+      if contains(["api", "ai"], container.name)
+    ])
+    error_message = "Both containers must receive only the password JSON key from the recovered secret."
+  }
+  assert {
+    condition     = toset(jsondecode(aws_iam_role_policy.secrets.policy).Statement[0].Resource) == toset([var.ai_secret_arn, var.contact_secret_arn, var.app_database_secret_arn])
+    error_message = "Allow only the configured AI, contact, and recovered database secrets, without the old database secret."
+  }
+  assert {
+    condition = alltrue([for container in jsondecode(aws_ecs_task_definition.main.container_definitions) :
+      container.image == lookup({ web = var.web_image, api = var.api_image, ai = var.ai_image }, container.name)
+    ])
+    error_message = "A database cutover must preserve the configured Docker images."
+  }
+  assert {
+    condition     = aws_db_instance.main.identifier == var.name && aws_db_instance.main.manage_master_user_password && aws_db_instance.main.storage_encrypted && aws_db_instance.main.deletion_protection && !aws_db_instance.main.publicly_accessible
+    error_message = "Keep the original managed database identity and security configuration."
+  }
+}
+
+run "reject_database_endpoint_url" {
+  command = plan
+  variables { app_database_endpoint = "postgresql://test-recovered.example.ca-central-1.rds.amazonaws.com:5432/career_compass" }
+  expect_failures = [var.app_database_endpoint]
+}
+
+run "reject_database_secret_selector" {
+  command = plan
+  variables { app_database_secret_arn = "arn:aws:secretsmanager:ca-central-1:123456789012:secret:rds!db-00000000-0000-0000-0000-000000000000-AbCdEf:password::" }
+  expect_failures = [var.app_database_secret_arn]
 }

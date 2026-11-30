@@ -18,6 +18,24 @@ variable "certificate_arn" {
   type        = string
   description = "Validated ACM certificate in this region covering domain_name."
 }
+variable "app_database_endpoint" {
+  type        = string
+  nullable    = false
+  description = "Existing RDS hostname used by ECS, without a scheme, port, or database name. Required explicitly so a recovery cutover cannot fall back to aws_db_instance.main."
+  validation {
+    condition     = can(regex("^[a-z0-9][a-z0-9.-]*[.]rds[.]amazonaws[.]com$", var.app_database_endpoint))
+    error_message = "Supply an RDS endpoint hostname only, without a URL scheme, port, or path."
+  }
+}
+variable "app_database_secret_arn" {
+  type        = string
+  nullable    = false
+  description = "Full ARN of the existing RDS-managed master secret for the application database. ARN only, without a JSON-key selector or password. Requires the default Secrets Manager KMS key unless separately authorized for a customer-managed key."
+  validation {
+    condition     = can(regex("^arn:aws:secretsmanager:[a-z0-9-]+:[0-9]{12}:secret:[A-Za-z0-9/_+=.@!-]+-[A-Za-z0-9]{6}$", var.app_database_secret_arn))
+    error_message = "Supply a complete Secrets Manager ARN including its six-character suffix; RDS-managed rds!db names are supported. Do not include a JSON-key selector or password."
+  }
+}
 variable "ai_secret_arn" {
   type        = string
   description = "Existing Secrets Manager secret with JSON keys openai_api_key and service_token. Use the default Secrets Manager KMS key."
